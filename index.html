@@ -93,24 +93,353 @@
       animation: subtle-float 6s ease-in-out infinite;
     }
 
-    /* Interactive Card Hover */
+    /* Interactive Card Hover + Dynamic 3D Tilt & Cursor Spotlight */
     .interactive-card {
-      transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.32s ease, border-color 0.25s ease;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+    .interactive-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgba(168, 85, 247, 0.12), transparent 65%);
+      opacity: 0;
+      transition: opacity 0.28s ease;
+      pointer-events: none;
+    }
+    .dark .interactive-card::after {
+      background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgba(192, 132, 252, 0.16), transparent 65%);
     }
     .interactive-card:hover {
       transform: translateY(-4px);
     }
+    .interactive-card:hover::after {
+      opacity: 1;
+    }
 
-    /* Active Nav Link Styling */
+    /* Top Reading Progress Bar */
+    .scroll-progress-wrap {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      z-index: 60;
+      pointer-events: none;
+    }
+    .scroll-progress-bar {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, #9333ea, #c084fc);
+      transform-origin: left center;
+      transform: scaleX(0);
+      will-change: transform;
+    }
+
+    /* Active Nav Link & Smooth Sliding Pill */
+    #desktopNav {
+      position: relative;
+    }
+    .nav-sliding-pill {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      height: calc(100% - 8px);
+      border-radius: 9999px;
+      background-color: rgba(243, 232, 255, 0.95);
+      box-shadow: 0 2px 8px rgba(147, 51, 234, 0.16);
+      transition: transform 0.42s cubic-bezier(0.34, 1.35, 0.64, 1), width 0.36s cubic-bezier(0.34, 1.35, 0.64, 1);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .dark .nav-sliding-pill {
+      background-color: rgba(147, 51, 234, 0.28);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    }
+    .nav-item {
+      position: relative;
+      z-index: 1;
+    }
     .nav-item.active {
       color: #9333ea !important;
-      background-color: rgba(243, 232, 255, 0.9);
-      box-shadow: 0 1px 3px rgba(147, 51, 234, 0.12);
+      background-color: transparent;
+      box-shadow: none;
     }
     .dark .nav-item.active {
       color: #d8b4fe !important;
-      background-color: rgba(147, 51, 234, 0.22);
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+      background-color: transparent;
+      box-shadow: none;
+    }
+
+    /* Hero Stagger Entrance & Photo Opening Motion */
+    @keyframes heroFadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(28px);
+        filter: blur(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+        filter: blur(0);
+      }
+    }
+    @keyframes heroPhotoReveal {
+      from {
+        opacity: 0;
+        transform: perspective(1000px) translateY(36px) scale(0.92) rotateY(-8deg);
+        filter: blur(6px);
+      }
+      to {
+        opacity: 1;
+        transform: perspective(1000px) translateY(0) scale(1) rotateY(0deg);
+        filter: blur(0);
+      }
+    }
+    @keyframes heroBadgePop {
+      from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.94);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    @keyframes auraPulse {
+      0%, 100% {
+        transform: scale(1);
+        opacity: 0.72;
+      }
+      50% {
+        transform: scale(1.12);
+        opacity: 1;
+      }
+    }
+
+    .hero-enter {
+      opacity: 0;
+      animation: heroFadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .hero-photo-enter {
+      opacity: 0;
+      animation: heroPhotoReveal 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.18s forwards;
+    }
+    .hero-photo-badge-enter {
+      opacity: 0;
+      animation: heroBadgePop 0.65s cubic-bezier(0.34, 1.4, 0.64, 1) 1.05s forwards;
+    }
+    .hero-aura-pulse {
+      animation: auraPulse 5.5s ease-in-out infinite;
+    }
+
+    /* Hero Photo 3x3 Puzzle Assembly Opening Choreography */
+    .photo-assembly-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+      overflow: visible;
+    }
+    .photo-assembly-piece {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      opacity: 0;
+      will-change: transform, opacity;
+      transition:
+        transform 0.82s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.55s ease,
+        filter 0.72s ease;
+    }
+    .photo-assembly-piece.is-assembled {
+      transform: translate3d(0, 0, 0) scale(1) rotate(0deg) !important;
+      opacity: 1;
+      filter: blur(0px) !important;
+    }
+    @keyframes assemblyFlashSweep {
+      0% {
+        transform: translateX(-140%) skewX(-24deg);
+        opacity: 0;
+      }
+      35% {
+        opacity: 0.75;
+      }
+      100% {
+        transform: translateX(220%) skewX(-24deg);
+        opacity: 0;
+      }
+    }
+    .photo-assembly-flash {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .photo-assembly-flash::after {
+      content: "";
+      position: absolute;
+      top: -20%;
+      bottom: -20%;
+      left: 0;
+      width: 48%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+      animation: assemblyFlashSweep 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Letter-by-Letter & Element-by-Element Landing Assembly */
+    .char-piece {
+      display: inline-block;
+      opacity: 0;
+      will-change: transform, opacity;
+      transition:
+        transform 0.78s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.52s ease,
+        filter 0.65s ease;
+    }
+    .char-piece.is-assembled {
+      transform: translate3d(0, 0, 0) scale(1) rotate(0deg) !important;
+      opacity: 1;
+      filter: blur(0px) !important;
+    }
+    .hero-piece {
+      opacity: 0;
+      will-change: transform, opacity;
+      transition:
+        transform 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.52s ease,
+        filter 0.65s ease;
+    }
+    .hero-piece.is-assembled {
+      transform: translate3d(0, 0, 0) scale(1) rotate(0deg) !important;
+      opacity: 1;
+      filter: blur(0px) !important;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .char-piece, .hero-piece {
+        opacity: 1 !important;
+        transform: none !important;
+        filter: none !important;
+        transition: none !important;
+      }
+    }
+
+    /* Directional Hero Assembly for Left Column */
+    @keyframes heroAssembleLeft {
+      from {
+        opacity: 0;
+        transform: translateX(-34px) scale(0.97);
+        filter: blur(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+        filter: blur(0);
+      }
+    }
+    @keyframes heroAssembleDown {
+      from {
+        opacity: 0;
+        transform: translateY(-22px) scale(0.94);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .hero-from-left {
+      opacity: 0;
+      animation: heroAssembleLeft 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .hero-from-top {
+      opacity: 0;
+      animation: heroAssembleDown 0.65s cubic-bezier(0.34, 1.35, 0.64, 1) forwards;
+    }
+
+    /* Hero Photo 3D Interactive Stage & Sheen */
+    .hero-photo-card {
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+      will-change: transform;
+    }
+    .hero-photo-sheen {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(360px circle at var(--hx, 50%) var(--hy, 35%), rgba(255, 255, 255, 0.28), transparent 62%);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      z-index: 2;
+    }
+    .hero-photo-card:hover .hero-photo-sheen {
+      opacity: 1;
+    }
+    .hero-photo-float-card {
+      transform: translateZ(26px);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Directional Dynamic Scroll Reveal Variants */
+    .reveal-item {
+      opacity: 0;
+      transform: translateY(30px) scale(0.975);
+      filter: blur(3px);
+      transition:
+        opacity 0.68s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.68s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, transform, filter;
+    }
+    .reveal-item.reveal-left {
+      transform: translateX(-34px) scale(0.98);
+    }
+    .reveal-item.reveal-right {
+      transform: translateX(34px) scale(0.98);
+    }
+    .reveal-item.reveal-pop {
+      transform: translateY(18px) scale(0.94);
+    }
+    .reveal-item.is-visible {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+      filter: blur(0);
+    }
+
+    /* Smooth Filter Pop-In Animation */
+    @keyframes cardFilterIn {
+      from {
+        opacity: 0;
+        transform: translateY(16px) scale(0.96);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .filter-pop {
+      animation: cardFilterIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Respect Reduced Motion Accessibility */
+    @media (prefers-reduced-motion: reduce) {
+      .hero-enter, .hero-photo-enter, .hero-photo-badge-enter, .reveal-item, .filter-pop {
+        opacity: 1 !important;
+        transform: none !important;
+        filter: none !important;
+        animation: none !important;
+        transition: none !important;
+      }
+      .animate-float, .hero-aura-pulse {
+        animation: none !important;
+      }
     }
 
     /* Glass Effect Utilities */
@@ -134,6 +463,11 @@
 
 <body class="bg-white dark:bg-[#090514] text-slate-800 dark:text-slate-200 font-sans antialiased selection:bg-brand-500 selection:text-white transition-colors duration-300 min-h-screen flex flex-col justify-between">
 
+  <!-- Top Reading Progress Bar -->
+  <div class="scroll-progress-wrap" aria-hidden="true">
+    <div id="scrollProgressBar" class="scroll-progress-bar"></div>
+  </div>
+
   <!-- ======================================================== -->
   <!-- NAVBAR: BLURRED, GLASSMORPHISM, INTERACTIVE SUB-LINKS & THEME TOGGLE -->
   <!-- ======================================================== -->
@@ -147,8 +481,9 @@
         </span>
       </a>
 
-      <!-- Desktop Nav Items with Active State & Subtle Interactive Pill -->
+      <!-- Desktop Nav Items with Active State & Smooth Sliding Pill -->
       <nav id="desktopNav" class="hidden lg:flex items-center gap-1.5 p-1 rounded-full bg-purple-50/70 dark:bg-darkBg-surface/80 border border-purple-100/70 dark:border-purple-900/40">
+        <div id="navSlidingPill" class="nav-sliding-pill" aria-hidden="true"></div>
         <a href="#home" class="nav-item active px-3.5 py-1.5 rounded-full text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-300 transition-all duration-200">
           Home
         </a>
@@ -253,12 +588,12 @@
 
             <!-- Main Heading with Clean Purple Gradient -->
             <div class="space-y-2">
-              <p class="text-xs sm:text-sm font-bold tracking-widest text-brand-600 dark:text-brand-400 uppercase">
+              <p id="heroGreeting" class="text-xs sm:text-sm font-bold tracking-widest text-brand-600 dark:text-brand-400 uppercase">
                 Hello, I am
               </p>
-              <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black text-slate-900 dark:text-white tracking-tight leading-tight">
-                Jonathan <br class="hidden sm:inline" />
-                <span class="bg-gradient-to-r from-brand-600 via-purple-600 to-indigo-600 dark:from-brand-400 dark:via-purple-300 dark:to-indigo-300 bg-clip-text text-transparent">
+              <h1 id="heroNameHeading" aria-label="Jonathan Rionaldo Pratama" class="text-3xl sm:text-5xl lg:text-6xl font-black text-slate-900 dark:text-white tracking-tight leading-tight">
+                <span id="heroFirstName">Jonathan</span> <br class="hidden sm:inline" />
+                <span id="heroLastName" class="bg-gradient-to-r from-brand-600 via-purple-600 to-indigo-600 dark:from-brand-400 dark:via-purple-300 dark:to-indigo-300 bg-clip-text text-transparent">
                   Rionaldo Pratama
                 </span>
               </h1>
@@ -307,9 +642,9 @@
                 </a>
 
                 <!-- GitHub -->
-                <a href="https://github.com" target="_blank" rel="noopener noreferrer"
+                <a href="https://github.com/jonathannaldo7-gif" target="_blank" rel="noopener noreferrer"
                    class="w-11 h-11 rounded-2xl bg-white dark:bg-darkBg-surface border border-purple-200 dark:border-purple-800/80 text-brand-600 dark:text-brand-300 hover:bg-brand-600 hover:text-white dark:hover:bg-brand-600 dark:hover:text-white hover:-translate-y-1 transition-all flex items-center justify-center shadow-xs"
-                   title="GitHub Profile">
+                   title="GitHub: jonathannaldo7-gif">
                   <i class="fa-brands fa-github text-base"></i>
                 </a>
               </div>
@@ -318,21 +653,26 @@
           </div>
 
           <!-- Sisi Kanan: Foto Profil Elegan dengan Soft Glow & Badge -->
-          <div class="lg:col-span-5 flex justify-center items-center relative">
-            <div class="relative w-64 h-80 sm:w-72 sm:h-96 lg:w-80 lg:h-[430px] animate-float">
+          <div id="heroPhotoCol" class="lg:col-span-5 flex justify-center items-center relative">
+            <div id="heroPhotoFloat" class="relative w-64 h-80 sm:w-72 sm:h-96 lg:w-80 lg:h-[430px] animate-float">
               
               <!-- Soft Purple Aura Backlight -->
-              <div class="absolute inset-0 m-auto w-60 h-60 rounded-full bg-brand-500/20 dark:bg-brand-600/30 blur-3xl -z-10"></div>
+              <div class="hero-aura-pulse absolute inset-0 m-auto w-60 h-60 rounded-full bg-brand-500/20 dark:bg-brand-600/30 blur-3xl -z-10"></div>
               
               <!-- Container Foto Profil -->
-              <div class="w-full h-full rounded-3xl overflow-hidden border-2 border-purple-200/90 dark:border-purple-700/50 bg-white/60 dark:bg-darkBg-surface/60 backdrop-blur-md shadow-2xl shadow-brand-900/10 dark:shadow-purple-950/50 flex items-center justify-center group relative">
-                <img src="images/profil.jpeg" 
+              <div id="heroPhotoCard" class="hero-photo-card w-full h-full rounded-3xl overflow-hidden border-2 border-purple-200/90 dark:border-purple-700/50 bg-white/60 dark:bg-darkBg-surface/60 backdrop-blur-md shadow-2xl shadow-brand-900/10 dark:shadow-purple-950/50 flex items-center justify-center group relative">
+                <div class="hero-photo-sheen" aria-hidden="true"></div>
+                <img id="heroProfileImg"
+                     src="images/profil.jpeg" 
                      alt="Foto Profil Jonathan Rionaldo Pratama" 
+                     width="320"
+                     height="430"
+                     fetchpriority="high"
                      class="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
                      onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=700&q=80';" />
                 
                 <!-- Floating Info Card on Photo -->
-                <div class="absolute bottom-4 left-4 right-4 p-3 rounded-2xl bg-white/90 dark:bg-darkBg-surface/90 backdrop-blur-md border border-purple-100 dark:border-purple-800/70 shadow-lg flex items-center justify-between">
+                <div class="hero-photo-float-card hero-photo-badge-enter absolute bottom-4 left-4 right-4 p-3 rounded-2xl bg-white/90 dark:bg-darkBg-surface/90 backdrop-blur-md border border-purple-100 dark:border-purple-800/70 shadow-lg flex items-center justify-between z-10">
                   <div>
                     <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Domisili</p>
                     <p class="text-xs font-bold text-slate-800 dark:text-white flex items-center gap-1">
@@ -499,11 +839,21 @@
                 </span>
               </div>
 
-              <div>
-                <h3 class="text-lg font-bold text-slate-900 dark:text-white group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">
-                  Kadiv Media dan Informasi
-                </h3>
-                <p class="text-xs font-semibold text-brand-700 dark:text-brand-400">DPM Tel-U Surabaya</p>
+              <div class="flex items-center gap-3.5">
+                <div class="w-12 h-12 shrink-0 rounded-2xl bg-purple-50/70 dark:bg-darkBg-elevated border border-purple-100 dark:border-purple-800/60 p-1 flex items-center justify-center overflow-hidden shadow-xs">
+                  <img src="images/logo-dpm.png"
+                       alt="Logo DPM Tel-U Surabaya"
+                       width="48"
+                       height="48"
+                       loading="lazy"
+                       class="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105" />
+                </div>
+                <div class="min-w-0">
+                  <h3 class="text-lg font-bold text-slate-900 dark:text-white group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors leading-snug">
+                    Kadiv Media dan Informasi
+                  </h3>
+                  <p class="text-xs font-semibold text-brand-700 dark:text-brand-400">DPM Tel-U Surabaya</p>
+                </div>
               </div>
 
               <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed text-justify line-clamp-4">
@@ -529,11 +879,21 @@
                 </span>
               </div>
 
-              <div>
-                <h3 class="text-lg font-bold text-slate-900 dark:text-white group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">
-                  Staff Komunikasi & Informasi
-                </h3>
-                <p class="text-xs font-semibold text-brand-700 dark:text-brand-400">KMK St Filegon Tel-U Surabaya</p>
+              <div class="flex items-center gap-3.5">
+                <div class="w-12 h-12 shrink-0 rounded-2xl bg-white dark:bg-white/95 border border-purple-100 dark:border-purple-800/60 p-1 flex items-center justify-center overflow-hidden shadow-xs">
+                  <img src="images/logo-kmk.png"
+                       alt="Logo KMK Santo Filegon Tel-U Surabaya"
+                       width="48"
+                       height="48"
+                       loading="lazy"
+                       class="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105" />
+                </div>
+                <div class="min-w-0">
+                  <h3 class="text-lg font-bold text-slate-900 dark:text-white group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors leading-snug">
+                    Staff Komunikasi & Informasi
+                  </h3>
+                  <p class="text-xs font-semibold text-brand-700 dark:text-brand-400">KMK St Filegon Tel-U Surabaya</p>
+                </div>
               </div>
 
               <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed text-justify line-clamp-4">
@@ -559,11 +919,21 @@
                 </span>
               </div>
 
-              <div>
-                <h3 class="text-lg font-bold text-slate-900 dark:text-white group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">
-                  Staff Muda Kominfo
-                </h3>
-                <p class="text-xs font-semibold text-brand-700 dark:text-brand-400">BEM KEMA Tel-U Surabaya</p>
+              <div class="flex items-center gap-3.5">
+                <div class="w-12 h-12 shrink-0 rounded-2xl bg-white dark:bg-white/95 border border-purple-100 dark:border-purple-800/60 p-1 flex items-center justify-center overflow-hidden shadow-xs">
+                  <img src="images/logo-bem.png"
+                       alt="Logo BEM KEMA Tel-U Surabaya"
+                       width="48"
+                       height="48"
+                       loading="lazy"
+                       class="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105" />
+                </div>
+                <div class="min-w-0">
+                  <h3 class="text-lg font-bold text-slate-900 dark:text-white group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors leading-snug">
+                    Staff Muda Kominfo
+                  </h3>
+                  <p class="text-xs font-semibold text-brand-700 dark:text-brand-400">BEM KEMA Tel-U Surabaya</p>
+                </div>
               </div>
 
               <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed text-justify line-clamp-4">
@@ -589,11 +959,21 @@
                 </span>
               </div>
 
-              <div>
-                <h3 class="text-lg font-bold text-slate-900 dark:text-white group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">
-                  Google Student Ambassador
-                </h3>
-                <p class="text-xs font-semibold text-brand-700 dark:text-brand-400">Google Student Ambassador 2026 Batch 2</p>
+              <div class="flex items-center gap-3.5">
+                <div class="w-12 h-12 shrink-0 rounded-2xl bg-white dark:bg-white/95 border border-emerald-100 dark:border-emerald-800/60 p-2 flex items-center justify-center overflow-hidden shadow-xs">
+                  <img src="images/logo-gsa.webp"
+                       alt="Logo Google Student Ambassador"
+                       width="48"
+                       height="48"
+                       loading="lazy"
+                       class="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105" />
+                </div>
+                <div class="min-w-0">
+                  <h3 class="text-lg font-bold text-slate-900 dark:text-white group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors leading-snug">
+                    Google Student Ambassador
+                  </h3>
+                  <p class="text-xs font-semibold text-brand-700 dark:text-brand-400">Google Student Ambassador 2026 Batch 2</p>
+                </div>
               </div>
 
               <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed text-justify line-clamp-4">
@@ -1369,7 +1749,7 @@
             <a href="https://instagram.com/rionaldo0607" target="_blank" rel="noopener noreferrer" class="w-8 h-8 rounded-full bg-purple-50 dark:bg-purple-950/60 text-brand-600 dark:text-brand-400 hover:bg-brand-600 hover:text-white flex items-center justify-center transition-all" title="Instagram">
               <i class="fa-brands fa-instagram text-xs"></i>
             </a>
-            <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="w-8 h-8 rounded-full bg-purple-50 dark:bg-purple-950/60 text-brand-600 dark:text-brand-400 hover:bg-brand-600 hover:text-white flex items-center justify-center transition-all" title="GitHub">
+            <a href="https://github.com/jonathannaldo7-gif" target="_blank" rel="noopener noreferrer" class="w-8 h-8 rounded-full bg-purple-50 dark:bg-purple-950/60 text-brand-600 dark:text-brand-400 hover:bg-brand-600 hover:text-white flex items-center justify-center transition-all" title="GitHub: jonathannaldo7-gif">
               <i class="fa-brands fa-github text-xs"></i>
             </a>
           </div>
@@ -1468,13 +1848,36 @@
       updateThemeIcon(isDark);
     });
 
-    // 3. INTERACTIVE NAVBAR SCROLLSPY & ACTIVE SUB-INDICATOR
+    // 3. INTERACTIVE NAVBAR SCROLLSPY, SLIDING PILL & READING PROGRESS
     const sections = document.querySelectorAll('section[id]');
     const navItems = document.querySelectorAll('.nav-item');
     const mobileNavLinks = document.querySelectorAll('.mobile-nav-link');
+    const navSlidingPill = document.getElementById('navSlidingPill');
+    const scrollProgressBar = document.getElementById('scrollProgressBar');
+
+    function moveSlidingPill(activeLink) {
+      if (!navSlidingPill || !activeLink || activeLink.offsetWidth === 0) return;
+      navSlidingPill.style.width = `${activeLink.offsetWidth}px`;
+      navSlidingPill.style.transform = `translateX(${activeLink.offsetLeft - 4}px)`;
+    }
+
+    navItems.forEach(item => {
+      item.addEventListener('click', () => {
+        navItems.forEach(n => n.classList.remove('active'));
+        item.classList.add('active');
+        moveSlidingPill(item);
+      });
+    });
 
     function handleScrollSpy() {
-      const scrollPosition = window.scrollY + 120;
+      const scrollY = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      if (scrollProgressBar) {
+        const progress = docHeight > 0 ? Math.min(1, Math.max(0, scrollY / docHeight)) : 0;
+        scrollProgressBar.style.transform = `scaleX(${progress.toFixed(4)})`;
+      }
+
+      const scrollPosition = scrollY + 120;
 
       sections.forEach(section => {
         const top = section.offsetTop;
@@ -1483,17 +1886,16 @@
 
         if (scrollPosition >= top && scrollPosition < top + height) {
           navItems.forEach(item => {
-            item.classList.remove('active');
-            if (item.getAttribute('href') === `#${id}`) {
-              item.classList.add('active');
-            }
+            const isMatch = item.getAttribute('href') === `#${id}`;
+            item.classList.toggle('active', isMatch);
+            if (isMatch) moveSlidingPill(item);
           });
         }
       });
 
       // Scroll to Top Button Visibility
       const scrollBtn = document.getElementById('scrollToTopBtn');
-      if (window.scrollY > 400) {
+      if (scrollY > 400) {
         scrollBtn.classList.remove('opacity-0', 'pointer-events-none');
       } else {
         scrollBtn.classList.add('opacity-0', 'pointer-events-none');
@@ -1501,7 +1903,11 @@
     }
 
     window.addEventListener('scroll', handleScrollSpy, { passive: true });
-    window.addEventListener('load', handleScrollSpy);
+    window.addEventListener('resize', () => moveSlidingPill(document.querySelector('.nav-item.active')));
+    window.addEventListener('load', () => {
+      handleScrollSpy();
+      moveSlidingPill(document.querySelector('.nav-item.active'));
+    });
 
     // Scroll to Top Action
     document.getElementById('scrollToTopBtn').addEventListener('click', () => {
@@ -1562,10 +1968,13 @@
       });
 
       const cards = document.querySelectorAll('.project-card');
-      cards.forEach(card => {
+      cards.forEach((card, idx) => {
         const cardCat = card.getAttribute('data-category');
         if (category === 'all' || cardCat === category) {
-          card.classList.remove('hidden');
+          card.classList.remove('hidden', 'filter-pop');
+          void card.offsetWidth;
+          card.style.animationDelay = `${idx * 55}ms`;
+          card.classList.add('filter-pop');
         } else {
           card.classList.add('hidden');
         }
@@ -1584,10 +1993,13 @@
       });
 
       const cards = document.querySelectorAll('.experience-card');
-      cards.forEach(card => {
+      cards.forEach((card, idx) => {
         const cardCat = card.getAttribute('data-category');
         if (category === 'all' || cardCat === category) {
-          card.classList.remove('hidden');
+          card.classList.remove('hidden', 'filter-pop');
+          void card.offsetWidth;
+          card.style.animationDelay = `${idx * 55}ms`;
+          card.classList.add('filter-pop');
         } else {
           card.classList.add('hidden');
         }
@@ -1606,10 +2018,13 @@
       });
 
       const cards = document.querySelectorAll('.certificate-card');
-      cards.forEach(card => {
+      cards.forEach((card, idx) => {
         const cardPub = card.getAttribute('data-publisher');
         if (publisher === 'all' || cardPub === publisher) {
-          card.classList.remove('hidden');
+          card.classList.remove('hidden', 'filter-pop');
+          void card.offsetWidth;
+          card.style.animationDelay = `${idx * 55}ms`;
+          card.classList.add('filter-pop');
         } else {
           card.classList.add('hidden');
         }
@@ -1685,7 +2100,7 @@
         title: "Kepala Divisi Media dan Informasi",
         category: "Pengalaman Organisasi",
         meta: "Dewan Perwakilan Mahasiswa (DPM Tel-U Surabaya) • Jan 2026 - Present",
-        image: "images/exp-dpm.jpg",
+        image: "images/logo-dpm.png",
         fallbackImage: "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=1000&q=80",
         description: "Bertanggung jawab dalam memimpin dan mengoordinasikan Divisi Media dan Informasi. Mengawasi strategi pengelolaan media sosial, perencanaan konten visual berkala, publikasi press release resmi, serta dokumentasi kegiatan ormawa.",
         tags: ["Kepemimpinan", "Media Strategy", "Publikasi", "Press Release", "Koordinasi Tim"],
@@ -1695,7 +2110,7 @@
         title: "Staff Komunikasi dan Informasi",
         category: "Pengalaman Organisasi",
         meta: "Keluarga Mahasiswa Katolik St Filegon • Jan 2026 - Present",
-        image: "images/exp-kmk.jpg",
+        image: "images/logo-kmk.png",
         fallbackImage: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1000&q=80",
         description: "Mendukung operasional komunikasi dan publikasi organisasi melalui desain materi grafis media sosial, fotografi dokumentasi kegiatan, serta penjagaan identitas visual branding komunitas secara konsisten.",
         tags: ["Desain Konten", "Media Sosial", "Dokumentasi", "Teamwork"],
@@ -1705,7 +2120,7 @@
         title: "Staff Muda Kominfo",
         category: "Pengalaman Organisasi",
         meta: "Badan Eksekutif Mahasiswa (BEM KEMA Tel-U Surabaya) • Mei 2025 - Jan 2026",
-        image: "images/exp-bem.jpg",
+        image: "images/logo-bem.png",
         fallbackImage: "https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=1000&q=80",
         description: "Mendukung divisi Kominfo dalam perancangan materi publikasi program kerja universitas, publikasi informasi kegiatan mahasiswa, dokumentasi acara kampus, dan pengelolaan interaksi kanal sosial media BEM.",
         tags: ["BEM KEMA", "Informasi Publik", "Content Creation", "Event Support"],
@@ -1715,7 +2130,7 @@
         title: "Google Student Ambassador",
         category: "Pengalaman Eksternal",
         meta: "Google Student Ambassador 2026 Batch 2",
-        image: "images/exp-google.jpg",
+        image: "images/logo-gsa.webp",
         fallbackImage: "https://images.unsplash.com/photo-1573164713988-8665fc963095?auto=format&fit=crop&w=1000&q=80",
         description: "Bertindak sebagai perwakilan resmi mahasiswa dalam program Google Student Ambassador 2026 Batch 2 untuk menjembatani civitas kampus dengan ekosistem dan teknologi Google. Menginisiasi seminar teknologi, menyelenggarakan hands-on workshop developer dan AI, serta memfasilitasi program literasi digital bagi mahasiswa.",
         tags: ["Google", "Student Ambassador", "Batch 2", "Tech Community", "Public Speaking"],
@@ -1904,6 +2319,304 @@
         return false;
       }
     });
+
+    // 12. FULL-ELEMENT MOTION: HERO PHOTO CHOREOGRAPHY, SCROLL PARALLAX & REVEAL
+    (function initDynamicAnimations() {
+      const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (prefersReduced) return;
+
+      // A. Full Landing Page Assembly (Navbar + Greeting + Letter-by-Letter Name + Buttons + Socials + 3x3 Photo)
+      const heroTextCol = document.querySelector('#home .lg\\:col-span-7');
+      const assembleQueue = [];
+
+      const queuePiece = (el, x, y, r, s, delayMs) => {
+        if (!el) return;
+        el.classList.add('hero-piece');
+        el.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${s}) rotate(${r}deg)`;
+        el.style.filter = 'blur(4px)';
+        el.style.transitionDelay = `${delayMs}ms`;
+        assembleQueue.push(el);
+      };
+
+      // 1. Navbar pieces assembling from left, top, right
+      const navBrand = document.querySelector('header a[href="#home"]');
+      const navCenter = document.getElementById('desktopNav');
+      const navRight = document.querySelector('header .flex.items-center.gap-2');
+      queuePiece(navBrand, -36, -16, -4, 0.92, 40);
+      queuePiece(navCenter, 0, -28, 0, 0.94, 110);
+      queuePiece(navRight, 36, -16, 4, 0.92, 160);
+
+      // 2. Hero status badge drops into place
+      const heroBadge = document.querySelector('#home .lg\\:col-span-7 > div:first-child');
+      queuePiece(heroBadge, -20, -32, -5, 0.88, 120);
+
+      // 3. Split text into individual flying letter pieces (Greeting + Jonathan + Rionaldo Pratama)
+      const splitToAssembleChars = (el, startDelay, stepDelay, extraClass) => {
+        if (!el) return;
+        const text = el.textContent.trim();
+        el.textContent = '';
+        let charIdx = 0;
+        const words = text.split(' ');
+        words.forEach((word, wIdx) => {
+          const wordWrap = document.createElement('span');
+          wordWrap.className = 'inline-block whitespace-nowrap';
+          wordWrap.setAttribute('aria-hidden', 'true');
+          for (let i = 0; i < word.length; i++) {
+            const ch = word[i];
+            const span = document.createElement('span');
+            span.textContent = ch;
+            span.className = 'char-piece' + (extraClass ? ' ' + extraClass : '');
+            const angle = ((charIdx % 2 === 0 ? -1 : 1) * (10 + (charIdx * 7) % 16));
+            const dx = ((charIdx * 37) % 72) - 36;
+            const dy = (charIdx % 2 === 0 ? -42 : 42) + ((charIdx * 13) % 18) - 9;
+            span.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(0.72) rotate(${angle}deg)`;
+            span.style.filter = 'blur(4px)';
+            span.style.transitionDelay = `${startDelay + charIdx * stepDelay}ms`;
+            wordWrap.appendChild(span);
+            assembleQueue.push(span);
+            charIdx++;
+          }
+          el.appendChild(wordWrap);
+          if (wIdx < words.length - 1) {
+            el.appendChild(document.createTextNode(' '));
+          }
+        });
+      };
+
+      const heroGreeting = document.getElementById('heroGreeting');
+      const heroFirstName = document.getElementById('heroFirstName');
+      const heroLastName = document.getElementById('heroLastName');
+      if (heroLastName) {
+        // Move gradient onto each letter span so every flying character keeps the purple-indigo gradient
+        heroLastName.classList.remove('bg-gradient-to-r', 'from-brand-600', 'via-purple-600', 'to-indigo-600', 'dark:from-brand-400', 'dark:via-purple-300', 'dark:to-indigo-300', 'bg-clip-text', 'text-transparent');
+      }
+      splitToAssembleChars(heroGreeting, 140, 22, '');
+      splitToAssembleChars(heroFirstName, 240, 38, '');
+      splitToAssembleChars(
+        heroLastName,
+        420,
+        34,
+        'bg-gradient-to-r from-brand-600 via-purple-600 to-indigo-600 dark:from-brand-400 dark:via-purple-300 dark:to-indigo-300 bg-clip-text text-transparent'
+      );
+
+      // 4. Action buttons assemble from opposite bottom corners
+      const heroButtons = document.querySelectorAll('#home .lg\\:col-span-7 .flex.flex-wrap a');
+      queuePiece(heroButtons[0], -42, 34, -6, 0.88, 720);
+      queuePiece(heroButtons[1], 42, 34, 6, 0.88, 820);
+
+      // 5. Social media label + 4 icons pop & lock into place
+      const socialLabel = document.querySelector('#home .lg\\:col-span-7 .border-t > p');
+      queuePiece(socialLabel, -24, 18, 0, 0.95, 860);
+      document.querySelectorAll('#home .lg\\:col-span-7 .flex.items-center.justify-center a').forEach((iconLink, idx) => {
+        const dx = (idx - 1.5) * 26;
+        const rot = (idx % 2 === 0 ? -14 : 14);
+        queuePiece(iconLink, dx, 40, rot, 0.72, 920 + idx * 75);
+      });
+
+      // Trigger all text/navbar/button/social assembly pieces on next paint
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          assembleQueue.forEach(el => el.classList.add('is-assembled'));
+        });
+      });
+
+      // 3x3 Seamless Photo Assembly Animation on First Open
+      const heroPhotoCardEl = document.getElementById('heroPhotoCard');
+      const heroProfileImg = document.getElementById('heroProfileImg');
+      if (heroPhotoCardEl && heroProfileImg) {
+        const runPhotoAssembly = () => {
+          const imgSrc = heroProfileImg.currentSrc || heroProfileImg.src;
+          if (!imgSrc) return;
+
+          heroProfileImg.style.opacity = '0';
+          const layer = document.createElement('div');
+          layer.className = 'photo-assembly-layer';
+          layer.setAttribute('aria-hidden', 'true');
+
+          const cols = 3;
+          const rows = 3;
+          const offsets = [
+            { x: -64, y: -58, r: -14, d: 60 },
+            { x: 0,   y: -76, r: 6,   d: 140 },
+            { x: 64,  y: -58, r: 14,  d: 100 },
+            { x: -78, y: 0,   r: -10, d: 180 },
+            { x: 0,   y: 0,   r: 0,   d: 260, s: 0.65 },
+            { x: 78,  y: 0,   r: 10,  d: 200 },
+            { x: -64, y: 64,  r: 12,  d: 120 },
+            { x: 0,   y: 78,  r: -6,  d: 220 },
+            { x: 64,  y: 64,  r: -12, d: 160 }
+          ];
+
+          const pieces = [];
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              const idx = r * cols + c;
+              const cfg = offsets[idx];
+              const top = (r / rows) * 100;
+              const bottom = ((rows - 1 - r) / rows) * 100;
+              const left = (c / cols) * 100;
+              const right = ((cols - 1 - c) / cols) * 100;
+
+              const piece = document.createElement('img');
+              piece.src = imgSrc;
+              piece.alt = '';
+              piece.className = 'photo-assembly-piece';
+              piece.style.clipPath = `inset(${top.toFixed(2)}% ${right.toFixed(2)}% ${bottom.toFixed(2)}% ${left.toFixed(2)}%)`;
+              piece.style.transform = `translate3d(${cfg.x}px, ${cfg.y}px, 0) scale(${cfg.s || 0.82}) rotate(${cfg.r}deg)`;
+              piece.style.filter = 'blur(4px)';
+              piece.style.transitionDelay = `${cfg.d}ms`;
+              layer.appendChild(piece);
+              pieces.push(piece);
+            }
+          }
+
+          heroPhotoCardEl.appendChild(layer);
+
+          // Trigger assembly lock-in on next animation frame
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              pieces.forEach(p => p.classList.add('is-assembled'));
+            });
+          });
+
+          // Flash sheen once pieces snap together, then reveal real <img> and clean up overlay
+          setTimeout(() => {
+            const flash = document.createElement('div');
+            flash.className = 'photo-assembly-flash';
+            flash.setAttribute('aria-hidden', 'true');
+            heroPhotoCardEl.appendChild(flash);
+            heroProfileImg.style.opacity = '1';
+
+            setTimeout(() => {
+              layer.remove();
+              flash.remove();
+            }, 780);
+          }, 1050);
+        };
+
+        if (heroProfileImg.complete && heroProfileImg.naturalWidth > 0) {
+          runPhotoAssembly();
+        } else {
+          heroProfileImg.addEventListener('load', runPhotoAssembly, { once: true });
+        }
+      }
+
+      // B. Scroll-Linked Hero Parallax (Text & Hero Photo move with depth on scroll)
+      const heroSection = document.getElementById('home');
+      const heroPhotoCol = document.getElementById('heroPhotoCol');
+      let rafPending = false;
+
+      function updateHeroParallax() {
+        rafPending = false;
+        if (!heroSection) return;
+        const y = window.scrollY;
+        const h = heroSection.offsetHeight || 720;
+        if (y > h * 1.25) return;
+        const ratio = Math.min(1, Math.max(0, y / h));
+        if (heroTextCol) {
+          heroTextCol.style.transform = `translate3d(0, ${(ratio * 34).toFixed(1)}px, 0)`;
+          heroTextCol.style.opacity = String(Math.max(0.15, 1 - ratio * 0.85).toFixed(3));
+        }
+        if (heroPhotoCol) {
+          heroPhotoCol.style.transform = `translate3d(0, ${(ratio * -28).toFixed(1)}px, 0) scale(${(1 - ratio * 0.06).toFixed(3)})`;
+          heroPhotoCol.style.opacity = String(Math.max(0.2, 1 - ratio * 0.75).toFixed(3));
+        }
+      }
+
+      window.addEventListener('scroll', () => {
+        if (!rafPending) {
+          rafPending = true;
+          requestAnimationFrame(updateHeroParallax);
+        }
+      }, { passive: true });
+
+      // C. Directional Scroll-Reveal Across Every Section Element
+      const registerReveal = (selector, variantClass, staggerStep) => {
+        document.querySelectorAll(selector).forEach(el => {
+          if (el.classList.contains('reveal-item')) return;
+          el.classList.add('reveal-item');
+          if (variantClass) el.classList.add(variantClass);
+          const siblings = el.parentElement ? Array.from(el.parentElement.children) : [];
+          const idx = Math.max(0, siblings.indexOf(el));
+          el.style.transitionDelay = `${Math.min(360, idx * (staggerStep || 70))}ms`;
+        });
+      };
+
+      // Section headers & filter bars
+      registerReveal('section:not(#home) .text-center > *', '', 90);
+      registerReveal('section:not(#home) .experience-filter-btn, section:not(#home) .project-filter-btn, section:not(#home) .certificate-filter-btn', 'reveal-pop', 45);
+
+      // About left & Education right directional split
+      registerReveal('#about .lg\\:col-span-7 .interactive-card', 'reveal-left', 0);
+      registerReveal('#about .lg\\:col-span-5 .interactive-card', 'reveal-right', 100);
+      registerReveal('#about .grid.grid-cols-1.sm\\:grid-cols-2 > div, #about .space-y-8 > div', 'reveal-pop', 110);
+
+      // Cards & inner skill rows across Experience, Projects, Skills, Certificates, Contact
+      registerReveal('#experience .experience-card', '', 85);
+      registerReveal('#projects .project-card', '', 95);
+      registerReveal('#skills .interactive-card', '', 80);
+      registerReveal('#skills .space-y-2 > div', 'reveal-pop', 60);
+      registerReveal('#certificates .certificate-card', '', 80);
+      registerReveal('#contact .interactive-card', '', 95);
+      registerReveal('footer .grid > div', '', 85);
+
+      const allRevealEls = document.querySelectorAll('.reveal-item');
+      if ('IntersectionObserver' in window) {
+        const revealObserver = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+            } else if (entry.boundingClientRect.top > window.innerHeight * 0.92) {
+              // Reset smoothly only when scrolled back above the element, so scrolling down replays motion
+              entry.target.classList.remove('is-visible');
+            }
+          });
+        }, { threshold: 0.08, rootMargin: '0px 0px -24px 0px' });
+
+        allRevealEls.forEach(el => revealObserver.observe(el));
+      } else {
+        allRevealEls.forEach(el => el.classList.add('is-visible'));
+      }
+
+      // D. Interactive 3D Tilt + Sheen on Hero Photo & Cards (Desktop fine pointer)
+      const isFinePointer = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
+      if (isFinePointer) {
+        const heroPhotoCard = document.getElementById('heroPhotoCard');
+        if (heroPhotoCard) {
+          heroPhotoCard.addEventListener('pointermove', (e) => {
+            const rect = heroPhotoCard.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            heroPhotoCard.style.setProperty('--hx', `${x}px`);
+            heroPhotoCard.style.setProperty('--hy', `${y}px`);
+            const rx = ((y / rect.height) - 0.5) * -10;
+            const ry = ((x / rect.width) - 0.5) * 10;
+            heroPhotoCard.style.transform = `perspective(1000px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) scale(1.02)`;
+          });
+          heroPhotoCard.addEventListener('pointerleave', () => {
+            heroPhotoCard.style.transform = '';
+          });
+        }
+
+        document.querySelectorAll('.interactive-card').forEach(card => {
+          card.addEventListener('pointermove', (e) => {
+            const rect = card.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            card.style.setProperty('--mx', `${x}px`);
+            card.style.setProperty('--my', `${y}px`);
+
+            const rx = ((y / rect.height) - 0.5) * -5;
+            const ry = ((x / rect.width) - 0.5) * 5;
+            card.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-4px)`;
+          });
+
+          card.addEventListener('pointerleave', () => {
+            card.style.transform = '';
+          });
+        });
+      }
+    })();
   </script>
 </body>
 </html>
