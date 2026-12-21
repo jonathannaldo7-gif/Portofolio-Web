@@ -363,6 +363,85 @@
       animation: heroAssembleDown 0.65s cubic-bezier(0.34, 1.35, 0.64, 1) forwards;
     }
 
+    /* Hanging ID Card & Elastic Lanyard Physics */
+    .lanyard-stage {
+      position: relative;
+      padding-top: 86px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      user-select: none;
+    }
+    .lanyard-svg {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 440px;
+      max-width: 100vw;
+      height: 280px;
+      overflow: visible;
+      pointer-events: none;
+      z-index: 20;
+    }
+    .lanyard-rig {
+      position: relative;
+      transform-origin: 50% -18px;
+      cursor: grab;
+      touch-action: none;
+      will-change: transform;
+      z-index: 15;
+    }
+    .lanyard-rig.is-dragging {
+      cursor: grabbing;
+    }
+    .lanyard-clasp {
+      position: absolute;
+      top: -26px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+      z-index: 25;
+    }
+    .lanyard-ring {
+      width: 24px;
+      height: 14px;
+      border: 3px solid #94a3b8;
+      border-radius: 9999px;
+      background: transparent;
+      box-shadow: 0 2px 4px rgba(15, 23, 42, 0.25);
+    }
+    .lanyard-hook {
+      width: 18px;
+      height: 18px;
+      margin-top: -4px;
+      border-radius: 5px 5px 7px 7px;
+      background: linear-gradient(135deg, #e2e8f0 0%, #94a3b8 55%, #64748b 100%);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      box-shadow: 0 3px 6px rgba(15, 23, 42, 0.28);
+    }
+    .id-card-slot {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 54px;
+      height: 10px;
+      border-radius: 9999px;
+      background: rgba(15, 23, 42, 0.28);
+      border: 1.5px solid rgba(255, 255, 255, 0.65);
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35);
+      z-index: 20;
+      pointer-events: none;
+    }
+    .dark .id-card-slot {
+      background: rgba(9, 5, 20, 0.72);
+      border-color: rgba(216, 180, 254, 0.35);
+    }
+
     /* Hero Photo 3D Interactive Stage & Sheen */
     .hero-photo-card {
       position: relative;
@@ -411,6 +490,59 @@
       opacity: 1;
       transform: translate3d(0, 0, 0) scale(1);
       filter: blur(0);
+    }
+
+    /* Horizontal Scroll Carousel Specifically for "Semua Proyek" & "Semua Penerbit" (Hidden Scrollbar, Arrow Controlled) */
+    .projects-horizontal-track {
+      display: flex !important;
+      flex-wrap: nowrap;
+      gap: 1.5rem;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      padding: 12px 4px 16px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .projects-horizontal-track::-webkit-scrollbar {
+      display: none;
+    }
+    .projects-horizontal-track .project-card {
+      flex: 0 0 min(85vw, 400px);
+      scroll-snap-align: start;
+    }
+    .projects-horizontal-track .certificate-card {
+      flex: 0 0 min(85vw, 350px);
+      scroll-snap-align: start;
+    }
+
+    /* Playing Card Shuffle & Deal Animation for Skills Section */
+    .skill-deck-card {
+      will-change: transform, opacity;
+      transition:
+        transform 0.72s cubic-bezier(0.22, 1.18, 0.36, 1),
+        opacity 0.45s ease,
+        box-shadow 0.32s ease,
+        border-color 0.25s ease !important;
+    }
+    .skill-deck-card.is-stacked {
+      cursor: pointer;
+    }
+    .skill-deck-card.is-shuffling {
+      transition: transform 0.22s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s ease !important;
+    }
+    .skill-deck-card.is-dealt {
+      transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+      opacity: 1;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .skill-deck-card {
+        transform: none !important;
+        opacity: 1 !important;
+        transition: none !important;
+      }
     }
 
     /* Smooth Filter Pop-In Animation */
@@ -652,36 +784,74 @@
 
           </div>
 
-          <!-- Sisi Kanan: Foto Profil Elegan dengan Soft Glow & Badge -->
+          <!-- Sisi Kanan: Interactive Hanging ID Card dengan Tali Lanyard -->
           <div id="heroPhotoCol" class="lg:col-span-5 flex justify-center items-center relative">
-            <div id="heroPhotoFloat" class="relative w-64 h-80 sm:w-72 sm:h-96 lg:w-80 lg:h-[430px] animate-float">
-              
-              <!-- Soft Purple Aura Backlight -->
-              <div class="hero-aura-pulse absolute inset-0 m-auto w-60 h-60 rounded-full bg-brand-500/20 dark:bg-brand-600/30 blur-3xl -z-10"></div>
-              
-              <!-- Container Foto Profil -->
-              <div id="heroPhotoCard" class="hero-photo-card w-full h-full rounded-3xl overflow-hidden border-2 border-purple-200/90 dark:border-purple-700/50 bg-white/60 dark:bg-darkBg-surface/60 backdrop-blur-md shadow-2xl shadow-brand-900/10 dark:shadow-purple-950/50 flex items-center justify-center group relative">
-                <div class="hero-photo-sheen" aria-hidden="true"></div>
-                <img id="heroProfileImg"
-                     src="images/profil.jpeg" 
-                     alt="Foto Profil Jonathan Rionaldo Pratama" 
-                     width="320"
-                     height="430"
-                     fetchpriority="high"
-                     class="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
-                     onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=700&q=80';" />
+            <div id="lanyardStage" class="lanyard-stage w-full">
+              <!-- Dynamic SVG Lanyard Strap -->
+              <svg id="lanyardSvg" class="lanyard-svg" viewBox="0 0 440 280" aria-hidden="true">
+                <defs>
+                  <linearGradient id="lanyardGradL" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#6b21a8" />
+                    <stop offset="55%" stop-color="#9333ea" />
+                    <stop offset="100%" stop-color="#7e22ce" />
+                  </linearGradient>
+                  <linearGradient id="lanyardGradR" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#4c1d95" />
+                    <stop offset="55%" stop-color="#7e22ce" />
+                    <stop offset="100%" stop-color="#a855f7" />
+                  </linearGradient>
+                </defs>
+                <!-- Top Anchor Mount -->
+                <rect x="184" y="0" width="72" height="8" rx="4" fill="#9333ea" opacity="0.35" />
+                <!-- Left & Right Woven Lanyard Ribbons -->
+                <path id="lanyardStrapLeft" d="M 194 4 Q 204 54 220 96" fill="none" stroke="url(#lanyardGradL)" stroke-width="14" stroke-linecap="round" />
+                <path id="lanyardStrapRight" d="M 246 4 Q 236 54 220 96" fill="none" stroke="url(#lanyardGradR)" stroke-width="14" stroke-linecap="round" />
+                <!-- Subtle Center Highlight Stitch -->
+                <path id="lanyardStitch" d="M 194 4 Q 204 54 220 96" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="2" stroke-dasharray="4 6" stroke-linecap="round" />
+              </svg>
+
+              <!-- Hanging ID Card Rig (Draggable & Swings with Spring Physics) -->
+              <div id="lanyardRig"
+                   class="lanyard-rig relative w-64 h-80 sm:w-72 sm:h-96 lg:w-80 lg:h-[430px]"
+                   role="button"
+                   tabindex="0"
+                   aria-label="ID Card Jonathan Rionaldo Pratama. Klik atau tarik untuk mengayunkan tali lanyard.">
                 
-                <!-- Floating Info Card on Photo -->
-                <div class="hero-photo-float-card hero-photo-badge-enter absolute bottom-4 left-4 right-4 p-3 rounded-2xl bg-white/90 dark:bg-darkBg-surface/90 backdrop-blur-md border border-purple-100 dark:border-purple-800/70 shadow-lg flex items-center justify-between z-10">
-                  <div>
-                    <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Domisili</p>
-                    <p class="text-xs font-bold text-slate-800 dark:text-white flex items-center gap-1">
-                      <i class="fa-solid fa-location-dot text-brand-600 dark:text-brand-400 text-[10px]"></i> Surabaya, ID
-                    </p>
+                <!-- Metallic Lanyard Swivel Clasp -->
+                <div class="lanyard-clasp" aria-hidden="true">
+                  <div class="lanyard-ring"></div>
+                  <div class="lanyard-hook"></div>
+                </div>
+
+                <!-- Soft Purple Aura Backlight -->
+                <div class="hero-aura-pulse absolute inset-0 m-auto w-60 h-60 rounded-full bg-brand-500/20 dark:bg-brand-600/30 blur-3xl -z-10"></div>
+                
+                <!-- Container ID Card Foto Profil -->
+                <div id="heroPhotoCard" class="hero-photo-card w-full h-full rounded-3xl overflow-hidden border-2 border-purple-200/90 dark:border-purple-700/60 bg-white/70 dark:bg-darkBg-surface/70 backdrop-blur-md shadow-2xl shadow-brand-900/15 dark:shadow-purple-950/60 flex items-center justify-center group relative">
+                  <!-- Recessed ID Card Lanyard Slot Cutout -->
+                  <div class="id-card-slot" aria-hidden="true"></div>
+                  <div class="hero-photo-sheen" aria-hidden="true"></div>
+                  <img id="heroProfileImg"
+                       src="images/profil.jpeg" 
+                       alt="Foto Profil Jonathan Rionaldo Pratama" 
+                       width="320"
+                       height="430"
+                       fetchpriority="high"
+                       class="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
+                       onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=700&q=80';" />
+                  
+                  <!-- Floating Info Card on ID Badge -->
+                  <div class="hero-photo-float-card hero-photo-badge-enter absolute bottom-4 left-4 right-4 p-3 rounded-2xl bg-white/92 dark:bg-darkBg-surface/92 backdrop-blur-md border border-purple-100 dark:border-purple-800/70 shadow-lg flex items-center justify-between z-10">
+                    <div>
+                      <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Domisili</p>
+                      <p class="text-xs font-bold text-slate-800 dark:text-white flex items-center gap-1">
+                        <i class="fa-solid fa-location-dot text-brand-600 dark:text-brand-400 text-[10px]"></i> Surabaya, ID
+                      </p>
+                    </div>
+                    <span class="text-[11px] font-bold text-brand-700 dark:text-brand-300 bg-purple-100/80 dark:bg-purple-950/60 px-2.5 py-1 rounded-full border border-purple-200 dark:border-purple-800/60">
+                      Tel-U '24
+                    </span>
                   </div>
-                  <span class="text-[11px] font-bold text-brand-700 dark:text-brand-300 bg-purple-100/80 dark:bg-purple-950/60 px-2.5 py-1 rounded-full border border-purple-200 dark:border-purple-800/60">
-                    Tel-U '24
-                  </span>
                 </div>
               </div>
 
@@ -1013,18 +1183,30 @@
             UI/UX & Prototype
           </button>
           <button onclick="filterProjects('web')" class="project-filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-purple-50 dark:bg-darkBg-surface text-slate-600 dark:text-slate-300 border border-purple-200 dark:border-purple-800/80 hover:bg-purple-100 transition-all" data-filter="web">
-            Web & Database
+            Website
           </button>
         </div>
 
-        <div id="projectsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <!-- Horizontal Scroll Controls (Khusus Kategori Semua Proyek) -->
+        <div id="projectsScrollControls" class="flex items-center justify-end gap-2 mb-4">
+          <button type="button" onclick="scrollProjectsRow(-1)" aria-label="Geser proyek ke kiri"
+                  class="w-10 h-10 rounded-full bg-purple-50 dark:bg-darkBg-surface border border-purple-200 dark:border-purple-800/80 text-slate-700 dark:text-brand-300 hover:bg-brand-600 hover:text-white dark:hover:bg-brand-600 dark:hover:text-white transition-all flex items-center justify-center shadow-xs">
+            <i class="fa-solid fa-chevron-left text-xs"></i>
+          </button>
+          <button type="button" onclick="scrollProjectsRow(1)" aria-label="Geser proyek ke kanan"
+                  class="w-10 h-10 rounded-full bg-purple-50 dark:bg-darkBg-surface border border-purple-200 dark:border-purple-800/80 text-slate-700 dark:text-brand-300 hover:bg-brand-600 hover:text-white dark:hover:bg-brand-600 dark:hover:text-white transition-all flex items-center justify-center shadow-xs">
+            <i class="fa-solid fa-chevron-right text-xs"></i>
+          </button>
+        </div>
+
+        <div id="projectsGrid" class="projects-horizontal-track">
           
           <!-- Project 1: UI/UX KlikFit -->
           <div data-category="uiux" onclick="openProjectModal(0)" 
                class="project-card bg-white dark:bg-darkBg-surface border border-purple-100 dark:border-purple-900/40 rounded-3xl overflow-hidden interactive-card cursor-pointer flex flex-col justify-between shadow-sm group">
             <div>
               <div class="h-52 w-full overflow-hidden relative bg-purple-100 dark:bg-purple-950/40 flex items-center justify-center">
-                <img src="images/project-uiux.jpg" 
+                <img src="images/project-klikfit.jpg" 
                      alt="Aplikasi Kesehatan KlikFit" 
                      class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
                      onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1581291518857-4e27b48ff24e?auto=format&fit=crop&w=700&q=80';" />
@@ -1038,7 +1220,7 @@
                   Aplikasi Kesehatan KlikFit
                 </h3>
                 <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed text-justify line-clamp-3">
-                  Prototype aplikasi kesehatan interaktif yang mengintegrasikan fitur chatbox konsultasi, booking trainer profesional, dan pemantauan jadwal latihan personal.
+                  KlikFit merupakan konsep aplikasi mobile yang dirancang untuk membantu pengguna mengelola aktivitas olahraga dan memantau perkembangan kebugaran. Aplikasi ini menghadirkan antarmuka yang modern dengan navigasi intuitif, mencakup fitur pendaftaran, layanan olahraga, booking, informasi pelatih, serta pemantauan progres latihan.
                 </p>
               </div>
             </div>
@@ -1066,7 +1248,7 @@
                      class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
                      onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=700&q=80';" />
                 <span class="absolute top-3 right-3 text-[11px] font-bold bg-white/95 dark:bg-darkBg-surface/95 text-brand-700 dark:text-brand-300 px-3 py-1 rounded-full shadow-xs border border-purple-100 dark:border-purple-800/70">
-                  Web & Database
+                  Website
                 </span>
               </div>
 
@@ -1098,7 +1280,7 @@
                class="project-card bg-white dark:bg-darkBg-surface border border-purple-100 dark:border-purple-900/40 rounded-3xl overflow-hidden interactive-card cursor-pointer flex flex-col justify-between shadow-sm group">
             <div>
               <div class="h-52 w-full overflow-hidden relative bg-purple-100 dark:bg-purple-950/40 flex items-center justify-center">
-                <img src="images/project-media.jpg" 
+                <img src="images/project-duedays.jpg" 
                      alt="Aplikasi Reminder Tugas" 
                      class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
                      onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1626785774573-4b799315345d?auto=format&fit=crop&w=700&q=80';" />
@@ -1112,7 +1294,7 @@
                   Aplikasi Reminder Tugas Mahasiswa
                 </h3>
                 <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed text-justify line-clamp-3">
-                  Konsep UI/UX aplikasi manajemen tugas kuliah yang terintegrasi notifikasi deadline otomatis, dashboard prioritas, dan sinkronisasi agenda akademik.
+                  DueDays merupakan konsep aplikasi mobile yang dirancang untuk membantu mahasiswa mengelola tugas akademik dan mengingat tenggat waktu perkuliahan. Aplikasi ini menyediakan tampilan dashboard yang menampilkan informasi mata kuliah, daftar tugas, serta pengingat deadline agar aktivitas akademik lebih terorganisir.
                 </p>
               </div>
             </div>
@@ -1140,7 +1322,7 @@
                      class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
                      onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=700&q=80';" />
                 <span class="absolute top-3 right-3 text-[11px] font-bold bg-white/95 dark:bg-darkBg-surface/95 text-brand-700 dark:text-brand-300 px-3 py-1 rounded-full shadow-xs border border-purple-100 dark:border-purple-800/70">
-                  Web & Database
+                  Website
                 </span>
               </div>
 
@@ -1167,6 +1349,85 @@
             </div>
           </div>
 
+          <!-- Project 5: Aplikasi Mobile GradTrack -->
+          <div data-category="uiux" onclick="openProjectModal(4)" 
+               class="project-card bg-white dark:bg-darkBg-surface border border-purple-100 dark:border-purple-900/40 rounded-3xl overflow-hidden interactive-card cursor-pointer flex flex-col justify-between shadow-sm group">
+            <div>
+              <div class="h-52 w-full overflow-hidden relative bg-purple-100 dark:bg-purple-950/40 flex items-center justify-center">
+                <img src="images/project-gradtrack.jpg" 
+                     alt="Aplikasi Monitoring Akademik GradTrack" 
+                     width="700"
+                     height="394"
+                     loading="lazy"
+                     class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
+                     onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=700&q=80';" />
+                <span class="absolute top-3 right-3 text-[11px] font-bold bg-white/95 dark:bg-darkBg-surface/95 text-brand-700 dark:text-brand-300 px-3 py-1 rounded-full shadow-xs border border-purple-100 dark:border-purple-800/70">
+                  UI/UX & Prototype
+                </span>
+              </div>
+
+              <div class="p-6 space-y-3">
+                <h3 class="text-lg font-bold text-slate-900 dark:text-white group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">
+                  Aplikasi Monitoring Akademik GradTrack
+                </h3>
+                <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed text-justify line-clamp-3">
+                  GradTrack adalah aplikasi mobile untuk membantu mahasiswa memantau perkembangan akademik, membantu dosen wali melakukan pendampingan berdasarkan informasi perkembangan studi, serta membantu admin mengelola akun dan data master sistem.
+                </p>
+              </div>
+            </div>
+
+            <div class="p-6 pt-0">
+              <div class="flex flex-wrap gap-1.5 mb-4">
+                <span class="text-[11px] bg-purple-50 dark:bg-purple-950/60 text-brand-700 dark:text-brand-300 px-2.5 py-1 rounded-lg font-medium border border-purple-100 dark:border-purple-900/40">Figma</span>
+                <span class="text-[11px] bg-purple-50 dark:bg-purple-950/60 text-brand-700 dark:text-brand-300 px-2.5 py-1 rounded-lg font-medium border border-purple-100 dark:border-purple-900/40">Mobile UI/UX</span>
+                <span class="text-[11px] bg-purple-50 dark:bg-purple-950/60 text-brand-700 dark:text-brand-300 px-2.5 py-1 rounded-lg font-medium border border-purple-100 dark:border-purple-900/40">Academic System</span>
+              </div>
+              <div class="flex items-center justify-between text-xs text-brand-600 dark:text-brand-400 font-semibold">
+                <span>Lihat Detail</span>
+                <i class="fa-solid fa-arrow-right text-[10px]"></i>
+              </div>
+            </div>
+          </div>
+
+          <!-- Project 6: Platform Website GasVote -->
+          <div data-category="web" onclick="openProjectModal(5)" 
+               class="project-card bg-white dark:bg-darkBg-surface border border-purple-100 dark:border-purple-900/40 rounded-3xl overflow-hidden interactive-card cursor-pointer flex flex-col justify-between shadow-sm group">
+            <div>
+              <div class="h-52 w-full overflow-hidden relative bg-purple-100 dark:bg-purple-950/40 flex items-center justify-center">
+                <img src="images/project-gasvote.jpg" 
+                     alt="Platform Digital Website GasVote" 
+                     width="700"
+                     height="394"
+                     loading="lazy"
+                     class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500" />
+                <span class="absolute top-3 right-3 text-[11px] font-bold bg-white/95 dark:bg-darkBg-surface/95 text-brand-700 dark:text-brand-300 px-3 py-1 rounded-full shadow-xs border border-purple-100 dark:border-purple-800/70">
+                  Website
+                </span>
+              </div>
+
+              <div class="p-6 space-y-3">
+                <h3 class="text-lg font-bold text-slate-900 dark:text-white group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">
+                  Platform Digital GasVote
+                </h3>
+                <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed text-justify line-clamp-3">
+                  GasVote merupakan konsep platform digital berbasis web yang menggabungkan pembelian paket data Telkomsel dengan sistem dukungan suara untuk kandidat dalam sebuah event voting.
+                </p>
+              </div>
+            </div>
+
+            <div class="p-6 pt-0">
+              <div class="flex flex-wrap gap-1.5 mb-4">
+                <span class="text-[11px] bg-purple-50 dark:bg-purple-950/60 text-brand-700 dark:text-brand-300 px-2.5 py-1 rounded-lg font-medium border border-purple-100 dark:border-purple-900/40">Website</span>
+                <span class="text-[11px] bg-purple-50 dark:bg-purple-950/60 text-brand-700 dark:text-brand-300 px-2.5 py-1 rounded-lg font-medium border border-purple-100 dark:border-purple-900/40">Voting System</span>
+                <span class="text-[11px] bg-purple-50 dark:bg-purple-950/60 text-brand-700 dark:text-brand-300 px-2.5 py-1 rounded-lg font-medium border border-purple-100 dark:border-purple-900/40">Interactive UI</span>
+              </div>
+              <div class="flex items-center justify-between text-xs text-brand-600 dark:text-brand-400 font-semibold">
+                <span>Lihat Detail</span>
+                <i class="fa-solid fa-arrow-right text-[10px]"></i>
+              </div>
+            </div>
+          </div>
+
         </div>
 
       </div>
@@ -1185,7 +1446,7 @@
           <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white mt-3">Matriks Keterampilan</h2>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div id="skillsDeckGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           
           <!-- Skill 1: Graphic & UI/UX Design -->
           <div class="bg-white dark:bg-darkBg-surface border border-purple-100 dark:border-purple-900/40 rounded-3xl p-6 interactive-card flex flex-col justify-between shadow-sm">
@@ -1355,7 +1616,25 @@
           </button>
         </div>
 
-        <div id="certificatesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Horizontal Scroll Controls (Khusus Kategori Semua Penerbit) -->
+        <div id="certificatesScrollControls" class="flex items-center justify-between gap-3 mb-4">
+          <p class="text-xs font-medium text-slate-500 dark:text-slate-400 flex items-center gap-2">
+            <i class="fa-solid fa-arrows-left-right text-brand-600 dark:text-brand-400"></i>
+            <span>Geser ke samping untuk melihat semua sertifikat</span>
+          </p>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="scrollCertificatesRow(-1)" aria-label="Geser sertifikat ke kiri"
+                    class="w-10 h-10 rounded-full bg-purple-50 dark:bg-darkBg-surface border border-purple-200 dark:border-purple-800/80 text-slate-700 dark:text-brand-300 hover:bg-brand-600 hover:text-white dark:hover:bg-brand-600 dark:hover:text-white transition-all flex items-center justify-center shadow-xs">
+              <i class="fa-solid fa-chevron-left text-xs"></i>
+            </button>
+            <button type="button" onclick="scrollCertificatesRow(1)" aria-label="Geser sertifikat ke kanan"
+                    class="w-10 h-10 rounded-full bg-purple-50 dark:bg-darkBg-surface border border-purple-200 dark:border-purple-800/80 text-slate-700 dark:text-brand-300 hover:bg-brand-600 hover:text-white dark:hover:bg-brand-600 dark:hover:text-white transition-all flex items-center justify-center shadow-xs">
+              <i class="fa-solid fa-chevron-right text-xs"></i>
+            </button>
+          </div>
+        </div>
+
+        <div id="certificatesGrid" class="projects-horizontal-track">
           
           <!-- Cert 1: UI/UX Research (KarirNex) -->
           <div data-publisher="karirnex" onclick="openCertificateModal(0)" 
@@ -1554,9 +1833,6 @@
               </div>
               <h3 class="text-base font-bold text-slate-900 dark:text-white">Email Resmi</h3>
               <p class="text-xs text-brand-700 dark:text-brand-300 font-medium break-all mt-1">rionaldo0607@gmail.com</p>
-              <p class="text-xs text-slate-500 dark:text-slate-400 mt-2 leading-relaxed">
-                Kirim pesan langsung untuk diskusi profesional dan kolaborasi proyek.
-              </p>
             </div>
             
             <div class="mt-6 pt-4 border-t border-purple-100 dark:border-purple-900/40 flex items-center justify-between gap-2">
@@ -1583,9 +1859,6 @@
               </div>
               <h3 class="text-base font-bold text-slate-900 dark:text-white">LinkedIn</h3>
               <p class="text-xs text-brand-700 dark:text-brand-300 font-medium mt-1">in/jonathanrionaldo</p>
-              <p class="text-xs text-slate-500 dark:text-slate-400 mt-2 leading-relaxed">
-                Koneksi jaringan profesional dan rekam jejak pengalaman kerja.
-              </p>
             </div>
             
             <div class="mt-6 pt-4 border-t border-purple-100 dark:border-purple-900/40 flex items-center justify-between text-xs font-semibold text-brand-600 dark:text-brand-400">
@@ -1603,9 +1876,6 @@
               </div>
               <h3 class="text-base font-bold text-slate-900 dark:text-white">Instagram</h3>
               <p class="text-xs text-brand-700 dark:text-brand-300 font-medium mt-1">@rionaldo0607</p>
-              <p class="text-xs text-slate-500 dark:text-slate-400 mt-2 leading-relaxed">
-                Dokumentasi aktivitas, publikasi visual media, dan kabar harian.
-              </p>
             </div>
             
             <div class="mt-6 pt-4 border-t border-purple-100 dark:border-purple-900/40 flex items-center justify-between text-xs font-semibold text-brand-600 dark:text-brand-400">
@@ -1801,7 +2071,7 @@
       <!-- Copyright Bottom Bar -->
       <div class="pt-6 border-t border-purple-50 dark:border-purple-900/30 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
         <p>&copy; <span id="currentYear"></span> Jonathan Rionaldo Pratama. All rights reserved.</p>
-        <p>Portofolio Pribadi • Dibuat dengan antarmuka modern & interaktif.</p>
+        <p>Created By NoxeuraCreatives</p>
       </div>
 
     </div>
@@ -1956,7 +2226,13 @@
       }, 3500);
     }
 
-    // 6. INTERACTIVE PROJECT FILTER
+    // 6. INTERACTIVE PROJECT FILTER (Horizontal Scroll untuk "Semua Proyek", Grid untuk kategori spesifik)
+    function scrollProjectsRow(direction) {
+      const grid = document.getElementById('projectsGrid');
+      if (!grid) return;
+      grid.scrollBy({ left: direction * 424, behavior: 'smooth' });
+    }
+
     function filterProjects(category) {
       const filterBtns = document.querySelectorAll('.project-filter-btn');
       filterBtns.forEach(btn => {
@@ -1966,6 +2242,19 @@
           btn.className = 'project-filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-purple-50 dark:bg-darkBg-surface text-slate-600 dark:text-slate-300 border border-purple-200 dark:border-purple-800/80 hover:bg-purple-100 dark:hover:bg-purple-950/40 transition-all';
         }
       });
+
+      const grid = document.getElementById('projectsGrid');
+      const scrollControls = document.getElementById('projectsScrollControls');
+      if (grid) {
+        if (category === 'all') {
+          grid.className = 'projects-horizontal-track';
+          grid.scrollLeft = 0;
+          if (scrollControls) scrollControls.classList.remove('hidden');
+        } else {
+          grid.className = 'grid grid-cols-1 md:grid-cols-2 gap-8';
+          if (scrollControls) scrollControls.classList.add('hidden');
+        }
+      }
 
       const cards = document.querySelectorAll('.project-card');
       cards.forEach((card, idx) => {
@@ -2006,7 +2295,13 @@
       });
     }
 
-    // 6c. INTERACTIVE CERTIFICATES FILTER (BERDASARKAN PENERBIT)
+    // 6c. INTERACTIVE CERTIFICATES FILTER (Horizontal Scroll untuk "Semua Penerbit", Grid untuk penerbit spesifik)
+    function scrollCertificatesRow(direction) {
+      const grid = document.getElementById('certificatesGrid');
+      if (!grid) return;
+      grid.scrollBy({ left: direction * 374, behavior: 'smooth' });
+    }
+
     function filterCertificates(publisher) {
       const filterBtns = document.querySelectorAll('.certificate-filter-btn');
       filterBtns.forEach(btn => {
@@ -2016,6 +2311,19 @@
           btn.className = 'certificate-filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-purple-50 dark:bg-darkBg-surface text-slate-600 dark:text-slate-300 border border-purple-200 dark:border-purple-800/80 hover:bg-purple-100 dark:hover:bg-purple-950/40 transition-all';
         }
       });
+
+      const grid = document.getElementById('certificatesGrid');
+      const scrollControls = document.getElementById('certificatesScrollControls');
+      if (grid) {
+        if (publisher === 'all') {
+          grid.className = 'projects-horizontal-track';
+          grid.scrollLeft = 0;
+          if (scrollControls) scrollControls.classList.remove('hidden');
+        } else {
+          grid.className = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6';
+          if (scrollControls) scrollControls.classList.add('hidden');
+        }
+      }
 
       const cards = document.querySelectorAll('.certificate-card');
       cards.forEach((card, idx) => {
@@ -2053,16 +2361,16 @@
         title: "Aplikasi Kesehatan KlikFit",
         category: "UI/UX & Prototype",
         meta: "Prototype Design • Figma",
-        image: "images/project-uiux.jpg",
+        image: "images/project-klikfit.jpg",
         fallbackImage: "https://images.unsplash.com/photo-1581291518857-4e27b48ff24e?auto=format&fit=crop&w=1000&q=80",
-        description: "Aplikasi kesehatan tahap prototype yang mengintegrasikan chatbox konsultasi real-time, jadwal latihan terstruktur, pilihan trainer personal, dan rekomendasi sarana kebugaran berdasarkan booking preferensi pengguna.",
+        description: "KlikFit merupakan konsep aplikasi mobile yang dirancang untuk membantu pengguna mengelola aktivitas olahraga dan memantau perkembangan kebugaran. Aplikasi ini menghadirkan antarmuka yang modern dengan navigasi intuitif, mencakup fitur pendaftaran, layanan olahraga, booking, informasi pelatih, serta pemantauan progres latihan. Desain menggunakan kombinasi warna biru dan hijau untuk menciptakan kesan profesional, sehat, dan energik.",
         tags: ["Figma", "UI/UX Design", "HealthTech", "Wireframing", "Prototype"],
         url: "https://www.figma.com/proto/2feEUPMNJlBe0S20XNMZDG/Fidelty-Project-DT--Copy-?node-id=647-10713&viewport=491%2C274%2C0.02&t=KWqKtTBJy8l6j6YZ-1&scaling=scale-down&content-scaling=fixed&starting-point-node-id=515%3A9395&show-proto-sidebar=1&page-id=7%3A3358",
         actionText: "Buka Prototype Figma"
       },
       {
         title: "Sistem Monitoring Ruang Kelas Tel-U Surabaya",
-        category: "Web & Database",
+        category: "Website",
         meta: "Full-Stack Web • Laravel & MySQL",
         image: "images/project-web.jpg",
         fallbackImage: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1000&q=80",
@@ -2075,16 +2383,16 @@
         title: "Aplikasi Reminder Tugas Mahasiswa",
         category: "UI/UX & Mobile",
         meta: "Mobile UI Design • Figma",
-        image: "images/project-media.jpg",
+        image: "images/project-duedays.jpg",
         fallbackImage: "https://images.unsplash.com/photo-1626785774573-4b799315345d?auto=format&fit=crop&w=1000&q=80",
-        description: "Desain antarmuka aplikasi pengingat tugas kuliah yang memadukan integrasi LMS Celoe Tel-U dengan kalkulator tenggat DueDays, dilengkapi notifikasi pengingat otomatis agar mahasiswa tidak melewatkan batas pengumpulan tugas.",
+        description: "DueDays merupakan konsep aplikasi mobile yang dirancang untuk membantu mahasiswa mengelola tugas akademik dan mengingat tenggat waktu perkuliahan. Aplikasi ini menyediakan tampilan dashboard yang menampilkan informasi mata kuliah, daftar tugas, serta pengingat deadline agar aktivitas akademik lebih terorganisir. Menggunakan dominasi warna oranye dan elemen visual bertema pendidikan untuk menghadirkan pengalaman pengguna yang menarik, informatif, dan mudah digunakan.",
         tags: ["Figma", "Mobile UI/UX", "Productivity", "User Flow"],
         url: "https://www.figma.com/proto/jquIaiE2EogiKEOAzbHVUj/TUBES-DueDay-s?node-id=286-7364&p=f&viewport=3799%2C1690%2C0.2&t=H3PxgSSCpEZGVROQ-1&scaling=scale-down&content-scaling=fixed&starting-point-node-id=286%3A7417&show-proto-sidebar=1&page-id=1%3A2",
         actionText: "Buka Prototype Figma"
       },
       {
         title: "Platform Ekspedisi KirimCepat",
-        category: "Web & Database",
+        category: "Website",
         meta: "Web Application & Logistics",
         image: "images/project-kirimcepat.png",
         fallbackImage: "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=1000&q=80",
@@ -2092,6 +2400,28 @@
         tags: ["Web App", "Logistik", "Cek Ongkir", "Lacak Resi", "Database"],
         url: null,
         actionText: null
+      },
+      {
+        title: "Aplikasi Monitoring Akademik GradTrack",
+        category: "UI/UX & Prototype",
+        meta: "Mobile UI/UX Prototype • Figma",
+        image: "images/project-gradtrack.jpg",
+        fallbackImage: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1000&q=80",
+        description: "GradTrack adalah aplikasi mobile untuk membantu mahasiswa memantau perkembangan akademik, membantu dosen wali melakukan pendampingan berdasarkan informasi perkembangan studi, serta membantu admin mengelola akun dan data master sistem. Produk mengintegrasikan ringkasan akademik, pemantauan progres studi, indikator potensi hambatan kelulusan, perencanaan studi, konsultasi akademik, dan pengelolaan data.",
+        tags: ["Figma", "Mobile UI/UX", "Academic Monitoring", "User Flow", "Prototype"],
+        url: "https://www.figma.com/proto/3aB50s7RczpNzhqi0jj0qD/Workspace?page-id=2062%3A2&node-id=2074-2&viewport=184%2C123%2C0.93&t=zHKxRVFSLoV3PgFE-1&scaling=scale-down&content-scaling=fixed&starting-point-node-id=2074%3A2&show-proto-sidebar=1",
+        actionText: "Buka Prototype Figma"
+      },
+      {
+        title: "Platform Digital GasVote",
+        category: "Website",
+        meta: "Web Platform • Live Demo",
+        image: "images/project-gasvote.jpg",
+        fallbackImage: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1000&q=80",
+        description: "GasVote merupakan konsep platform digital berbasis web yang menggabungkan pembelian paket data Telkomsel dengan sistem dukungan suara untuk kandidat dalam sebuah event voting. Pengguna dapat membeli paket data dan memperoleh bonus suara yang dapat dialokasikan untuk mendukung jagoan mereka. Desain antarmuka mengusung gaya modern, playful, dan interaktif dengan dominasi warna ungu serta ilustrasi maskot yang menarik. Tampilan dirancang agar pengguna dapat memahami alur pembelian kuota, pembayaran, hingga proses voting dengan mudah dan intuitif.",
+        tags: ["Website", "Voting System", "Telkomsel Data", "Interactive UI", "Vercel"],
+        url: "https://gasvote-website.vercel.app/",
+        actionText: "Kunjungi Website"
       }
     ];
 
@@ -2551,14 +2881,137 @@
       registerReveal('#about .lg\\:col-span-5 .interactive-card', 'reveal-right', 100);
       registerReveal('#about .grid.grid-cols-1.sm\\:grid-cols-2 > div, #about .space-y-8 > div', 'reveal-pop', 110);
 
-      // Cards & inner skill rows across Experience, Projects, Skills, Certificates, Contact
+      // Cards & inner skill rows across Experience, Projects, Certificates, Contact
+      // (Skills cards use dedicated Playing Card Shuffle & Deal animation below)
       registerReveal('#experience .experience-card', '', 85);
       registerReveal('#projects .project-card', '', 95);
-      registerReveal('#skills .interactive-card', '', 80);
       registerReveal('#skills .space-y-2 > div', 'reveal-pop', 60);
       registerReveal('#certificates .certificate-card', '', 80);
       registerReveal('#contact .interactive-card', '', 95);
       registerReveal('footer .grid > div', '', 85);
+
+      // Playing Card Shuffle & Deal Choreography for #skillsDeckGrid (Click/Tap-Triggered on Mobile & PC)
+      const skillsDeckGrid = document.getElementById('skillsDeckGrid');
+      if (skillsDeckGrid) {
+        const skillCards = Array.from(skillsDeckGrid.querySelectorAll('.interactive-card'));
+        const stackAngles = [-6, -2, 2, 6];
+        let deckTimers = [];
+        let deckDealt = false;
+        let deckBusy = false;
+
+        const clearDeckTimers = () => {
+          deckTimers.forEach(t => clearTimeout(t));
+          deckTimers = [];
+        };
+
+        const getDeckOffsets = () => {
+          const gridRect = skillsDeckGrid.getBoundingClientRect();
+          const originX = gridRect.left + gridRect.width / 2;
+          const originY = gridRect.top + Math.min(gridRect.height / 2, 180);
+          return skillCards.map((card, i) => {
+            const prevTransform = card.style.transform;
+            const prevTransition = card.style.transition;
+            card.style.transition = 'none';
+            card.style.transform = 'none';
+            const r = card.getBoundingClientRect();
+            card.style.transform = prevTransform;
+            card.style.transition = prevTransition;
+            return {
+              dx: originX - (r.left + r.width / 2),
+              dy: originY - (r.top + r.height / 2),
+              angle: stackAngles[i % stackAngles.length]
+            };
+          });
+        };
+
+        const stackDeck = () => {
+          clearDeckTimers();
+          deckDealt = false;
+          deckBusy = false;
+          const offsets = getDeckOffsets();
+          skillCards.forEach((card, i) => {
+            card.classList.add('skill-deck-card', 'is-stacked');
+            card.classList.remove('is-dealt', 'is-shuffling');
+            card.setAttribute('role', 'button');
+            card.setAttribute('tabindex', '0');
+            card.setAttribute('aria-label', 'Klik untuk mengocok dan membuka kartu keahlian');
+            card.style.transitionDelay = '0ms';
+            card.style.zIndex = String(20 - i);
+            card.style.opacity = '0.95';
+            card.style.transform = `translate3d(${offsets[i].dx.toFixed(1)}px, ${(offsets[i].dy - i * 4).toFixed(1)}px, 0) rotate(${offsets[i].angle}deg) scale(0.92)`;
+          });
+          return offsets;
+        };
+
+        const dealSkillDeck = () => {
+          if (deckBusy) return;
+          deckBusy = true;
+          const offsets = stackDeck();
+          deckBusy = true;
+
+          // Beat 1: Riffle shuffle split (odd/even cards slide apart briefly)
+          deckTimers.push(setTimeout(() => {
+            skillCards.forEach((card, i) => {
+              card.classList.add('is-shuffling');
+              const splitX = i % 2 === 0 ? -36 : 36;
+              const splitRot = i % 2 === 0 ? -12 : 12;
+              card.style.transform = `translate3d(${(offsets[i].dx + splitX).toFixed(1)}px, ${(offsets[i].dy - 10).toFixed(1)}px, 0) rotate(${splitRot}deg) scale(0.95)`;
+            });
+          }, 90));
+
+          // Beat 2: Snap back tightly into the shuffled deck
+          deckTimers.push(setTimeout(() => {
+            skillCards.forEach((card, i) => {
+              card.style.transform = `translate3d(${offsets[i].dx.toFixed(1)}px, ${(offsets[i].dy - i * 3).toFixed(1)}px, 0) rotate(${-offsets[i].angle}deg) scale(0.93)`;
+            });
+          }, 300));
+
+          // Beat 3: Deal each card out one-by-one into its grid slot
+          deckTimers.push(setTimeout(() => {
+            skillCards.forEach((card, i) => {
+              card.classList.remove('is-shuffling', 'is-stacked');
+              card.removeAttribute('role');
+              card.removeAttribute('tabindex');
+              card.removeAttribute('aria-label');
+              card.style.transitionDelay = `${i * 125}ms`;
+              card.style.transform = '';
+              card.style.opacity = '1';
+              card.classList.add('is-dealt');
+            });
+            deckDealt = true;
+
+            // Clean up inline z-index & delay after deal completes
+            deckTimers.push(setTimeout(() => {
+              skillCards.forEach(card => {
+                card.style.transitionDelay = '';
+                card.style.zIndex = '';
+              });
+              deckBusy = false;
+            }, 950));
+          }, 480));
+        };
+
+        // Start stacked and wait for user click/tap (mobile & PC)
+        stackDeck();
+
+        // Clicking/tapping any stacked card deals the deck
+        skillCards.forEach(card => {
+          card.addEventListener('click', () => {
+            if (!deckDealt && !deckBusy) dealSkillDeck();
+          });
+          card.addEventListener('keydown', (e) => {
+            if ((e.key === 'Enter' || e.key === ' ') && !deckDealt && !deckBusy) {
+              e.preventDefault();
+              dealSkillDeck();
+            }
+          });
+        });
+
+        // Keep stacked deck centered if viewport resizes before being dealt
+        window.addEventListener('resize', () => {
+          if (!deckDealt && !deckBusy) stackDeck();
+        });
+      }
 
       const allRevealEls = document.querySelectorAll('.reveal-item');
       if ('IntersectionObserver' in window) {
@@ -2578,28 +3031,168 @@
         allRevealEls.forEach(el => el.classList.add('is-visible'));
       }
 
-      // D. Interactive 3D Tilt + Sheen on Hero Photo & Cards (Desktop fine pointer)
+      // D. Interactive Physics Lanyard ID Card (Drag & Click/Tap Swing on Mobile + PC)
+      const lanyardRig = document.getElementById('lanyardRig');
+      const heroPhotoCard = document.getElementById('heroPhotoCard');
+      const strapLeft = document.getElementById('lanyardStrapLeft');
+      const strapRight = document.getElementById('lanyardStrapRight');
+      const strapStitch = document.getElementById('lanyardStitch');
+
+      if (lanyardRig && strapLeft && strapRight) {
+        let px = 0, py = 0;
+        let vx = 0, vy = 0;
+        let angle = 0, angVel = 0;
+        let isDragging = false;
+        let startPointerX = 0, startPointerY = 0;
+        let startCardX = 0, startCardY = 0;
+        let movedDistance = 0;
+        let clickFlipDir = 1;
+        let animId = null;
+
+        const updateLanyardVisuals = () => {
+          const rotY = Math.max(-18, Math.min(18, px * 0.14));
+          const rotX = Math.max(-14, Math.min(14, -py * 0.12));
+          lanyardRig.style.transform = `translate3d(${px.toFixed(2)}px, ${py.toFixed(2)}px, 0) rotate(${angle.toFixed(2)}deg) perspective(950px) rotateY(${rotY.toFixed(2)}deg) rotateX(${rotX.toFixed(2)}deg)`;
+
+          // Clip point in SVG coordinates (anchor center x=220, rest clip y=96)
+          const clipX = 220 + px;
+          const clipY = 96 + py;
+          const midLX = (194 + clipX) * 0.5 - px * 0.12;
+          const midRX = (246 + clipX) * 0.5 - px * 0.12;
+          const midY = (4 + clipY) * 0.5 + Math.max(0, 14 - Math.abs(py) * 0.18);
+
+          const leftD = `M 194 4 Q ${midLX.toFixed(1)} ${midY.toFixed(1)} ${clipX.toFixed(1)} ${clipY.toFixed(1)}`;
+          const rightD = `M 246 4 Q ${midRX.toFixed(1)} ${midY.toFixed(1)} ${clipX.toFixed(1)} ${clipY.toFixed(1)}`;
+          strapLeft.setAttribute('d', leftD);
+          strapRight.setAttribute('d', rightD);
+          if (strapStitch) strapStitch.setAttribute('d', leftD);
+        };
+
+        const stepPhysics = () => {
+          if (!isDragging) {
+            // Spring back to rest (0, 0)
+            const k = 0.085;
+            const damping = 0.87;
+            vx = (vx + (-px * k)) * damping;
+            vy = (vy + (-py * k)) * damping;
+            px += vx;
+            py += vy;
+
+            // Natural pendulum swing angle coupled to horizontal pull & velocity
+            const targetAngle = -px * 0.16 - vx * 0.72;
+            angVel = (angVel + (targetAngle - angle) * 0.14) * 0.84;
+            angle += angVel;
+          } else {
+            const targetAngle = -px * 0.18;
+            angle += (targetAngle - angle) * 0.25;
+          }
+
+          updateLanyardVisuals();
+
+          const settled = !isDragging &&
+            Math.abs(px) < 0.06 && Math.abs(py) < 0.06 &&
+            Math.abs(vx) < 0.06 && Math.abs(vy) < 0.06 &&
+            Math.abs(angle) < 0.06 && Math.abs(angVel) < 0.06;
+
+          if (!settled) {
+            animId = requestAnimationFrame(stepPhysics);
+          } else {
+            px = py = vx = vy = angle = angVel = 0;
+            updateLanyardVisuals();
+            animId = null;
+          }
+        };
+
+        const wakePhysics = () => {
+          if (!animId) animId = requestAnimationFrame(stepPhysics);
+        };
+
+        lanyardRig.addEventListener('pointerdown', (e) => {
+          isDragging = true;
+          movedDistance = 0;
+          startPointerX = e.clientX;
+          startPointerY = e.clientY;
+          startCardX = px;
+          startCardY = py;
+          vx = 0;
+          vy = 0;
+          lanyardRig.classList.add('is-dragging');
+          if (lanyardRig.setPointerCapture) {
+            try { lanyardRig.setPointerCapture(e.pointerId); } catch (_) {}
+          }
+          wakePhysics();
+        });
+
+        lanyardRig.addEventListener('pointermove', (e) => {
+          if (heroPhotoCard) {
+            const rect = heroPhotoCard.getBoundingClientRect();
+            heroPhotoCard.style.setProperty('--hx', `${e.clientX - rect.left}px`);
+            heroPhotoCard.style.setProperty('--hy', `${e.clientY - rect.top}px`);
+          }
+          if (!isDragging) return;
+          const dx = e.clientX - startPointerX;
+          const dy = e.clientY - startPointerY;
+          movedDistance = Math.hypot(dx, dy);
+
+          // Soft elastic leash clamping so it stretches like a real lanyard
+          const rawX = startCardX + dx;
+          const rawY = startCardY + dy;
+          const nextX = Math.max(-155, Math.min(155, rawX * 0.78));
+          const nextY = Math.max(-55, Math.min(125, rawY * 0.78));
+          vx = (nextX - px) * 0.65;
+          vy = (nextY - py) * 0.65;
+          px = nextX;
+          py = nextY;
+        });
+
+        const releaseLanyard = (e) => {
+          if (!isDragging) return;
+          isDragging = false;
+          lanyardRig.classList.remove('is-dragging');
+          if (e && lanyardRig.releasePointerCapture) {
+            try { lanyardRig.releasePointerCapture(e.pointerId); } catch (_) {}
+          }
+          // If it was a quick click/tap without drag, give a playful swing flick
+          if (movedDistance < 8) {
+            clickFlipDir *= -1;
+            vx = clickFlipDir * 16;
+            vy = 4.5;
+            angVel = -clickFlipDir * 5.2;
+          }
+          wakePhysics();
+        };
+
+        lanyardRig.addEventListener('pointerup', releaseLanyard);
+        lanyardRig.addEventListener('pointercancel', releaseLanyard);
+
+        // Keyboard Enter/Space swing impulse
+        lanyardRig.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            clickFlipDir *= -1;
+            vx = clickFlipDir * 16;
+            vy = 4;
+            angVel = -clickFlipDir * 5;
+            wakePhysics();
+          }
+        });
+
+        // Gentle opening sway right after 3x3 photo assembly finishes
+        setTimeout(() => {
+          vx = 8.5;
+          vy = 2;
+          angVel = -2.6;
+          wakePhysics();
+        }, 1250);
+      }
+
+      // E. Interactive 3D Tilt + Cursor Spotlight on Cards (Desktop fine pointer)
       const isFinePointer = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
       if (isFinePointer) {
-        const heroPhotoCard = document.getElementById('heroPhotoCard');
-        if (heroPhotoCard) {
-          heroPhotoCard.addEventListener('pointermove', (e) => {
-            const rect = heroPhotoCard.getBoundingClientRect();
-            const x = e.clientX - rect.left;
-            const y = e.clientY - rect.top;
-            heroPhotoCard.style.setProperty('--hx', `${x}px`);
-            heroPhotoCard.style.setProperty('--hy', `${y}px`);
-            const rx = ((y / rect.height) - 0.5) * -10;
-            const ry = ((x / rect.width) - 0.5) * 10;
-            heroPhotoCard.style.transform = `perspective(1000px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) scale(1.02)`;
-          });
-          heroPhotoCard.addEventListener('pointerleave', () => {
-            heroPhotoCard.style.transform = '';
-          });
-        }
 
         document.querySelectorAll('.interactive-card').forEach(card => {
           card.addEventListener('pointermove', (e) => {
+            if (card.classList.contains('is-stacked') || card.classList.contains('is-shuffling')) return;
             const rect = card.getBoundingClientRect();
             const x = e.clientX - rect.left;
             const y = e.clientY - rect.top;
@@ -2612,6 +3205,7 @@
           });
 
           card.addEventListener('pointerleave', () => {
+            if (card.classList.contains('is-stacked') || card.classList.contains('is-shuffling')) return;
             card.style.transform = '';
           });
         });
